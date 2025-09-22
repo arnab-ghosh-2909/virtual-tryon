@@ -17,6 +17,38 @@ shape_to_folder = {
     "Round": "Round",
     "Square": "Square",
 }
+
+# Helper function to capture image
+def capture_image():
+    cap = cv2.VideoCapture(0)
+    if not cap.isOpened():
+        st.error("Could not open webcam")
+        return None
+        
+    st.info('Press "c" to capture your image')
+
+    captured_image = None
+
+    while True:
+        ret, frame = cap.read()
+        if not ret:
+            st.error('Failed to grab frame')
+            break
+
+        frame = cv2.flip(frame, 1)
+        cv2.imshow('Capture Your Face (Press c)', frame)
+
+        key = cv2.waitKey(1)
+        if key == ord('c'):
+            captured_image = frame.copy()
+            break
+        elif key == ord('q'):
+            break
+
+    cap.release()
+    cv2.destroyAllWindows()
+    return captured_image
+
 # Load the model at the start to avoid reloading
 @st.cache_resource
 def get_model():
